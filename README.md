@@ -48,7 +48,7 @@ With Docker Compose, set the same `playground/.env` file and run `docker compose
 
 ## Recipes
 
-All 12 recipes can run locally. The gallery currently contains [nine recorded runs](./site/runs/index.json) and needs neither an API key nor a local installation.
+All 13 recipes can run locally. The gallery currently contains [nine recorded runs](./site/runs/index.json) and needs neither an API key nor a local installation.
 
 | Recipe | What it does | Gallery replay |
 | --- | --- | --- |
@@ -64,6 +64,7 @@ All 12 recipes can run locally. The gallery currently contains [nine recorded ru
 | [PR review assistant](./recipes/pr-review-assistant/) | Turn a GitHub pull request diff into a structured Markdown review. | Yes |
 | [RAG over a repository](./recipes/rag-over-repo/) | Answer questions about repository docs and cite retrieved passages. | — |
 | [Customer feedback summariser](./recipes/customer-feedback-summariser/) | Extract themes, sentiment, and action items from feedback. | — |
+| [Meeting notes summariser](./recipes/meeting-notes-summariser/) | Extract decisions and action items from a meeting transcript. | — |
 
 ## How recipes fit together
 
