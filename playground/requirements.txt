@@ -1,5 +1,5 @@
-fastapi>=0.162.2
-uvicorn>=0.54.0
+fastapi>=0.165.0
+uvicorn>=0.55.0
 # Upper bound is crewai's, not ours: every crewai 1.15.x requires
 # pydantic>=2.13.4,<2.14, so the previous `>=2.13.4` floor was
 # unsatisfiable against any crewai release and CI could not resolve it.
