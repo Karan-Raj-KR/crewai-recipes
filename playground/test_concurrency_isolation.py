@@ -77,12 +77,10 @@ def build_crew(**inputs):
                 res_a = future_a.result(timeout=10)
                 res_b = future_b.result(timeout=10)
 
-            assert res_a == {"output": "alpha", "cached": False}, (
-                f"Unexpected alpha result: {res_a}"
-            )
-            assert res_b == {"output": "beta", "cached": False}, (
-                f"Unexpected beta result: {res_b}"
-            )
+            for result, label in ((res_a, "alpha"), (res_b, "beta")):
+                assert result.pop("latency_seconds") >= 0
+                assert result.pop("usage") is None
+                assert result == {"output": label, "cached": False}
 
             # Verify response_cache holds correct outputs under respective keys
             assert main.response_cache.get("alpha", {}) == "alpha"
@@ -91,11 +89,21 @@ def build_crew(**inputs):
             # Subsequent cached runs should return the correct cached values
             cached_req_a = main.RunRequest(recipe="alpha", inputs={}, no_cache=False)
             cached_res_a = main.run_recipe(cached_req_a, object())
-            assert cached_res_a == {"output": "alpha", "cached": True}
+            assert cached_res_a == {
+                "output": "alpha",
+                "cached": True,
+                "latency_seconds": 0.0,
+                "usage": None,
+            }
 
             cached_req_b = main.RunRequest(recipe="beta", inputs={}, no_cache=False)
             cached_res_b = main.run_recipe(cached_req_b, object())
-            assert cached_res_b == {"output": "beta", "cached": True}
+            assert cached_res_b == {
+                "output": "beta",
+                "cached": True,
+                "latency_seconds": 0.0,
+                "usage": None,
+            }
 
             # Verify no leftover recipe-local modules in sys.modules
             assert "agents" not in sys.modules
