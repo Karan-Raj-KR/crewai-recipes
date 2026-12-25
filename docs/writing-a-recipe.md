@@ -80,7 +80,7 @@ See [architecture.md](./architecture.md) for the reasoning behind this split.
 ## 3. Keep `llm.py` exactly as-is
 
 **Do not edit `llm.py`.** It carries the `openai/` model prefix and `max_retries` wiring that CrewAI's provider routing depends on. Every recipe uses the same `llm.py`:
-- Defaults to `meta/llama-3.1-8b-instruct`
+- Defaults to `qwen/qwen4-35b-a3b`
 - Lets users pick a model via the `LLM_MODEL` env var
 - Sets `max_retries=3` so transient NIM timeouts/429s retry with exponential backoff
 

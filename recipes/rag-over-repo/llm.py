@@ -14,7 +14,7 @@ from crewai import LLM
 
 # Default to NVIDIA NIM if not provided
 DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1"
-DEFAULT_MODEL = "meta/llama-3.1-8b-instruct"
+DEFAULT_MODEL = "qwen/qwen4-35b-a3b"
 MAX_RETRIES = 3
 DEFAULT_TIMEOUT = 120.0
 
@@ -100,6 +100,16 @@ def get_llm(provider: Optional[str] = None) -> LLM:
     else:
         full_model = model
 
+    request_options = {}
+    if (
+        model in (DEFAULT_MODEL, f"openai/{DEFAULT_MODEL}")
+        and base_url.rstrip("/") == DEFAULT_BASE_URL
+    ):
+        # NIM counts reasoning tokens against the same budget as the answer.
+        request_options["extra_body"] = {
+            "chat_template_kwargs": {"enable_thinking": False}
+        }
+
     return LLM(
         model=full_model,
         base_url=base_url,
@@ -108,4 +118,5 @@ def get_llm(provider: Optional[str] = None) -> LLM:
         max_tokens=2048,
         max_retries=MAX_RETRIES,
         timeout=get_timeout(),
+        **request_options,
     )

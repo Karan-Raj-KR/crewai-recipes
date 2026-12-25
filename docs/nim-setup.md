@@ -16,7 +16,7 @@ A step-by-step guide to getting your development environment ready for any recip
 ## 1. Get an NVIDIA NIM API Key
 
 1. Go to [build.nvidia.com](https://build.nvidia.com/) and sign up (it's free).
-2. Browse to any model (e.g., [Llama 3.1 8B Instruct](https://build.nvidia.com/meta/llama-3.1-8b-instruct) — the default these recipes use).
+2. Choose a hosted model in the NVIDIA catalog.
 3. Click **"Get API Key"** in the top right — you'll get an `nvapi-...` key.
 4. The free tier includes generous monthly credits. No credit card required.
 
@@ -97,21 +97,9 @@ No additional adapter libraries needed — just `crewai` and `openai`.
 
 ## 6. Choose a Model
 
-| Model | Context | Best for |
-|-------|---------|----------|
-| `meta/llama-3.1-8b-instruct` | 128K | **Default** — fast, reliable on the free tier |
-| `meta/llama-3.3-70b-instruct` | 128K | Stronger reasoning (slower; may be rate-limited on the free tier) |
-| `nvidia/llama-3.1-nemotron-70b-instruct` | 128K | Enterprise-grade instruction following |
-| `meta/llama-3.2-3b-instruct` | 128K | Ultra-fast, lower quality |
-
-Pick a model **without editing code** by setting `LLM_MODEL` in your `.env` (or exporting it):
-
-```bash
-# .env
-LLM_MODEL=meta/llama-3.3-70b-instruct
-```
-
-Or change the baked-in default via `DEFAULT_MODEL` in a recipe's `llm.py`.
+The default is `qwen/qwen4-35b-a3b`. To override it, set `LLM_MODEL` to an
+available chat model ID from your provider. If an existing `.env` pins a retired
+model, remove that setting to use the repository default.
 
 ---
 

@@ -1,6 +1,6 @@
 # 💬 Recipe: FAQ / Support Bot
 
-Answer customer questions from a built-in knowledge base using a **single-agent CrewAI crew** powered by **NVIDIA NIM (Llama 3.1 8B Instruct)**.
+Answer customer questions from a built-in knowledge base using a **single-agent CrewAI crew** powered by **NVIDIA NIM (Qwen4 35B A3B)**.
 
 **Time to first run: ~5 minutes** — clone, install, set key, run.
 
@@ -24,7 +24,7 @@ Customer Question (+ optional name)
 
 **Product:** "Orbitly" — a fictional B2B project management SaaS  
 **Knowledge base:** Loaded from `knowledge_base.yaml` (6 default FAQ entries: pricing, trial, import, integrations, security, cancellation)  
-**Model used:** `meta/llama-3.1-8b-instruct` via NVIDIA NIM  
+**Default model:** `qwen/qwen4-35b-a3b` via NVIDIA NIM
 **LLM calls:** 1  
 **Typical run time:** ~5-15 seconds  
 
@@ -189,6 +189,6 @@ Is there anything else I can help with?
 This recipe uses **NVIDIA NIM** — a free, OpenAI-compatible inference API.
 
 - Endpoint: `https://integrate.api.nvidia.com/v1`
-- Default model: `meta/llama-3.1-8b-instruct` (fast, free tier)
-- Upgrade model: `meta/llama-3.3-70b-instruct` (best quality)
+- Default model: `qwen/qwen4-35b-a3b`
+- Set `LLM_MODEL` to another available model if needed.
 - Docs: [build.nvidia.com](https://build.nvidia.com/)

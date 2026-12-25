@@ -6,6 +6,12 @@ Ready-to-run CrewAI workflows for learning how agents hand off work, use tools, 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-blue.svg)](https://www.python.org/downloads/)
 
+## Watch a PR review
+
+[Replay the PR Review Assistant](https://karan-raj-kr.github.io/crewai-recipes/?recipe=pr-review-assistant) on a real Codespaces pull request. Follow the diff analysis, correctness check, style review, and final comment in your browser. The replay needs no account or API key.
+
+[Run it on your own public PR](./recipes/pr-review-assistant/#run-on-your-own-pr) to generate a Markdown review you can check against the diff before posting.
+
 ## Run your first recipe
 
 Use Python 3.10–3.12 and an [NVIDIA NIM API key](https://build.nvidia.com/) for the default setup. The lead qualification recipe researches a company and returns an ideal customer profile (ICP) score.
@@ -22,7 +28,7 @@ cp .env.example .env
 python run.py --company "Acme Corp" --description "A 40-person B2B SaaS company selling workflow automation tools."
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and copy the template with `Copy-Item .env.example .env`. The default model is `meta/llama-3.1-8b-instruct`. See the [provider guide](./docs/providers.md) to configure another OpenAI-compatible endpoint with `LLM_BASE_URL` and `LLM_MODEL`.
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` and copy the template with `Copy-Item .env.example .env`. The default model is `qwen/qwen4-35b-a3b`. See the [provider guide](./docs/providers.md) to configure another OpenAI-compatible endpoint with `LLM_BASE_URL` and `LLM_MODEL`.
 
 ## Local playground
 
@@ -42,7 +48,7 @@ With Docker Compose, set the same `playground/.env` file and run `docker compose
 
 ## Recipes
 
-All 12 recipes can run locally. The gallery currently contains [eight recorded runs](./site/runs/index.json) and needs neither an API key nor a local installation.
+All 12 recipes can run locally. The gallery currently contains [nine recorded runs](./site/runs/index.json) and needs neither an API key nor a local installation.
 
 | Recipe | What it does | Gallery replay |
 | --- | --- | --- |
@@ -55,7 +61,7 @@ All 12 recipes can run locally. The gallery currently contains [eight recorded r
 | [Support escalation](./recipes/support-escalation/) | Triage a support ticket and prepare a human handoff when needed. | Yes |
 | [Content pipeline](./recipes/content-pipeline/) | Take a topic through ideation, outlining, drafting, and SEO review. | Yes |
 | [Invoice extractor](./recipes/invoice-extractor/) | Extract structured invoice data from PDF text or images. | — |
-| [PR review assistant](./recipes/pr-review-assistant/) | Turn a GitHub pull request diff into a structured Markdown review. | — |
+| [PR review assistant](./recipes/pr-review-assistant/) | Turn a GitHub pull request diff into a structured Markdown review. | Yes |
 | [RAG over a repository](./recipes/rag-over-repo/) | Answer questions about repository docs and cite retrieved passages. | — |
 | [Customer feedback summariser](./recipes/customer-feedback-summariser/) | Extract themes, sentiment, and action items from feedback. | — |
 

@@ -177,7 +177,7 @@ Already wired up in the repo's `docker-compose.yml`. No extra flags needed — j
 ```bash
 docker run --rm \
     -e LLM_API_KEY="nvapi-your-key" \
-    -e LLM_MODEL="meta/llama-3.3-70b-instruct" \
+    -e LLM_MODEL="qwen/qwen4-35b-a3b" \
     -p 127.0.0.1:8000:8000 \
     crewai-playground
 ```
@@ -193,8 +193,8 @@ The playground and all CLI recipes respect the `LLM_MODEL` environment variable.
 ```dotenv
 LLM_API_KEY=nvapi-your-key-here
 
-# Optional — defaults to meta/llama-3.1-8b-instruct
-# LLM_MODEL=meta/llama-3.3-70b-instruct
+# Optional — defaults to qwen/qwen4-35b-a3b
+# LLM_MODEL=qwen/qwen4-35b-a3b
 ```
 
 ---

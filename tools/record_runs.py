@@ -59,7 +59,10 @@ def record(recipe: Path) -> dict:
     start = time.monotonic()
 
     def push(event: dict) -> None:
-        events.append({**event, "t": round(time.monotonic() - start, 2)})
+        # The public demo shows task outputs and the final answer. Raw logs and
+        # intermediate agent steps can include runtime details.
+        if event["type"] in {"start", "task_complete", "complete", "error"}:
+            events.append({**event, "t": round(time.monotonic() - start, 2)})
 
     push({"type": "start", "recipe": recipe.name})
     execute_recipe_stream(recipe.name, inputs, push, threading.Event())
@@ -77,7 +80,7 @@ def record(recipe: Path) -> dict:
         "recipe": recipe.name,
         "description": get_recipe_description(recipe),
         "inputs": inputs,
-        "model": os.getenv("LLM_MODEL", "meta/llama-3.1-8b-instruct"),
+        "model": os.getenv("LLM_MODEL", "qwen/qwen4-35b-a3b"),
         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "duration_s": round(time.monotonic() - start, 1),
         "events": events,
@@ -125,7 +128,10 @@ def main() -> None:
             {
                 "id": recipe.name,
                 "description": run["description"],
-                "inputs": json.loads((recipe / "inputs.json").read_text()),
+                "inputs": [
+                    {**field, "example": run["inputs"].get(field["name"], "")}
+                    for field in json.loads((recipe / "inputs.json").read_text())
+                ],
                 "recorded_at": run["recorded_at"],
                 "model": run["model"],
             }

@@ -107,3 +107,32 @@ def test_models_instantiation():
     )
     assert out.pr_number == "123"
     assert len(out.findings) == 1
+
+
+def test_cli_loads_recipe_dotenv(tmp_path, monkeypatch):
+    import os
+
+    import run
+
+    (tmp_path / ".env").write_text(
+        "LLM_API_KEY=fixture-dotenv-key\nGITHUB_TOKEN=fixture-file-token\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(run, "__file__", str(tmp_path / "run.py"))
+    with patch.dict(os.environ, {"GITHUB_TOKEN": "fixture-shell-token"}, clear=True):
+        monkeypatch.setattr(
+            sys, "argv", ["run.py", "--repo", "owner/repo", "--pr", "249"]
+        )
+        mock_crew = MagicMock()
+        mock_crew.kickoff.return_value.raw = "Example review"
+        monkeypatch.setattr(run, "build_crew", mock_crew)
+        monkeypatch.setattr(run, "get_llm", lambda: os.environ["LLM_API_KEY"])
+
+        run.main()
+
+        mock_crew.assert_called_once_with(
+            repo="owner/repo",
+            pr_number="249",
+            github_token="fixture-shell-token",
+            llm="fixture-dotenv-key",
+        )

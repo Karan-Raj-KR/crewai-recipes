@@ -32,7 +32,7 @@ def parse_args() -> argparse.Namespace:
             "📅 CrewAI Appointment Booking Recipe\n"
             "Runs a three-agent crew (Intake → Availability → Confirmation) to process\n"
             "a booking request, match against available slots, and draft confirmation.\n\n"
-            "Powered by NVIDIA NIM (default: Llama 3.1 8B; set LLM_MODEL for 70B)."
+            "Powered by NVIDIA NIM (default: Qwen4 35B A3B)."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(

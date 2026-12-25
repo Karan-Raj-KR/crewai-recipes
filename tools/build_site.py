@@ -55,7 +55,14 @@ def main() -> int:
         print(f"⚠️  {message}\n   Building anyway; the gallery will be empty.")
 
     out = SITE / "index.html"
-    out.write_text(html.replace(ANCHOR, SHIM, 1), encoding="utf-8")
+    gallery_html = html.replace(ANCHOR, SHIM, 1).replace(
+        "<title>CrewAI Recipes Playground</title>",
+        "<title>CrewAI Recipes Gallery | Replay multi-agent workflows</title>\n"
+        '    <meta name="description" content="Replay real CrewAI workflows in your browser, '
+        'then run the recipes with your own inputs.">',
+        1,
+    )
+    out.write_text(gallery_html, encoding="utf-8")
     print(f"✅ {out.relative_to(ROOT)} built from {SOURCE.relative_to(ROOT)}")
     return 0
 

@@ -1,6 +1,6 @@
 # Using Different LLM Providers
 
-`crewai-recipes` defaults to **NVIDIA NIM** (Llama 3.1 8B), but you can easily swap to any OpenAI-compatible provider by setting three environment variables:
+`crewai-recipes` defaults to **NVIDIA NIM** (Qwen4 35B A3B), but you can easily swap to any OpenAI-compatible provider by setting three environment variables:
 
 1. `LLM_BASE_URL`: The OpenAI-compatible API endpoint.
 2. `LLM_MODEL`: The model name as expected by the provider.
@@ -25,7 +25,7 @@ You can also configure an optional **secondary / fallback provider** to switch p
 ```env
 # Primary Provider (NVIDIA NIM)
 LLM_BASE_URL=https://integrate.api.nvidia.com/v1
-LLM_MODEL=meta/llama-3.1-8b-instruct
+LLM_MODEL=qwen/qwen4-35b-a3b
 LLM_API_KEY=nvapi-...
 
 # Secondary / Fallback Provider (OpenRouter)
@@ -51,7 +51,7 @@ NVIDIA provides a generous free tier for top open-source models.
 - **Environment**:
   ```env
   LLM_BASE_URL=https://integrate.api.nvidia.com/v1
-  LLM_MODEL=meta/llama-3.1-8b-instruct
+  LLM_MODEL=qwen/qwen4-35b-a3b
   LLM_API_KEY=nvapi-...
   ```
 

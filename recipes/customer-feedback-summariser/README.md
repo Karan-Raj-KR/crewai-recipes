@@ -1,6 +1,6 @@
 # 💬 Recipe: Customer Feedback Summariser
 
-Turn raw customer feedback into a structured summary with themes, sentiment, concerns, and action items — using a two-agent CrewAI crew powered by **NVIDIA NIM** (defaults to `meta/llama-3.1-8b-instruct`; set `LLM_MODEL` for 70B).
+Turn raw customer feedback into a structured summary with themes, sentiment, concerns, and action items — using a two-agent CrewAI crew powered by **NVIDIA NIM** (defaults to `qwen/qwen4-35b-a3b`).
 
 **Time to first run: ~5 minutes** — clone, install, set key, run.
 
@@ -27,7 +27,7 @@ Input: raw customer feedback text
 Output: sentiment · themes · key concerns · suggested actions
 ```
 
-**Default model:** `meta/llama-3.1-8b-instruct` via NVIDIA NIM (set `LLM_MODEL=meta/llama-3.3-70b-instruct` for stronger reasoning)  
+**Default model:** `qwen/qwen4-35b-a3b` via NVIDIA NIM
 **LLM calls:** 2 (one per agent)  
 **Typical run time:** ~20–40 seconds
 
@@ -186,8 +186,8 @@ When using `--json`, the output matches the `FeedbackSummary` model:
 This recipe uses **NVIDIA NIM** — a free, OpenAI-compatible inference API for NVIDIA-optimised models.
 
 - Endpoint: `https://integrate.api.nvidia.com/v1`
-- Default model: `meta/llama-3.1-8b-instruct` (fast, reliable on the free tier)
-- Upgrade model: `meta/llama-3.3-70b-instruct` (stronger reasoning; slower, may be rate-limited on the free tier)
+- Default model: `qwen/qwen4-35b-a3b`
+- Set `LLM_MODEL` to another available model if needed.
 - Docs: [build.nvidia.com](https://build.nvidia.com/)
 
 To swap models, set `LLM_MODEL` in your `.env` (no code change needed), or edit `DEFAULT_MODEL` in `llm.py`.

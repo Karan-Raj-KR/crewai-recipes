@@ -154,6 +154,24 @@
    "model": "meta/llama-3.1-8b-instruct"
   },
   {
+   "id": "pr-review-assistant",
+   "description": "Fetch GitHub pull request diffs via the GitHub REST API and run a sequential 4-agent CrewAI pipeline (Diff Analyst, Code Reviewer, Style Reviewer, PR Summarizer) to generate a structured, professional Markdown PR review comment ready for human copy-paste onto GitHub.",
+   "inputs": [
+    {
+     "name": "repo",
+     "label": "Repository (owner/name)",
+     "example": "Karan-Raj-KR/crewai-recipes"
+    },
+    {
+     "name": "pr_number",
+     "label": "PR Number",
+     "example": "249"
+    }
+   ],
+   "recorded_at": "2026-12-25T16:19:47+00:00",
+   "model": "qwen2.5:3b"
+  },
+  {
    "id": "support-escalation",
    "description": "> ✅ **Status: Stable** — Fully working 3-agent crew that triages tickets, attempts conservative Tier-1 auto-resolution against an in-memory knowledge base, or generates a structured human handoff summary for complex issues.",
    "inputs": [

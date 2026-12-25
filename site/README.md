@@ -17,8 +17,13 @@ the gallery replays runs that already happened:
 | Needs a server | ✅ | ❌ — static files |
 | Costs money per visitor | ✅ | ❌ |
 
-Every trace is a genuine run against Llama 3.1 8B on NVIDIA NIM. Nothing here is
-hand-written or simulated — `record_runs.py` refuses to save a run that errored.
+Each replay comes from a real run. The gallery displays the capture date and
+model for each recipe. New recordings show completed task outputs and the
+final answer. `record_runs.py` refuses to save a run that errored.
+
+Link directly to a recording with `?recipe=<recipe-id>`. For example, use
+`?recipe=pr-review-assistant` to share the PR review. The gallery includes a link
+to the recipe setup guide so visitors can run it with their own inputs.
 
 ## Files
 

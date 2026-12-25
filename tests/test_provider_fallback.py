@@ -20,12 +20,14 @@ if "crewai" not in sys.modules:
         max_tokens=2048,
         max_retries=3,
         timeout=None,
+        extra_body=None,
     ):
         mock_obj = MagicMock()
         mock_obj.timeout = timeout
         mock_obj.model = model
         mock_obj.base_url = base_url
         mock_obj.api_key = api_key
+        mock_obj.extra_body = extra_body
         return mock_obj
 
     mock_crewai.LLM = mock_llm_init
@@ -50,6 +52,7 @@ def test_primary_provider_default() -> None:
         assert llm.api_key == "primary-key-123"
         assert "primary.example.com" in llm.base_url
         assert "llama-3.1-8b-instruct" in llm.model
+        assert llm.extra_body is None
 
 
 def test_explicit_fallback_provider() -> None:
@@ -75,6 +78,9 @@ def test_explicit_fallback_provider() -> None:
     ):
         llm_explicit = get_llm(provider="fallback")
         assert llm_explicit.api_key == "fallback-key"
+        assert llm_explicit.extra_body == {
+            "chat_template_kwargs": {"enable_thinking": False}
+        }
 
 
 def test_automatic_fallback_on_missing_primary_key() -> None:

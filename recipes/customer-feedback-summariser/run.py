@@ -39,7 +39,7 @@ def parse_args() -> argparse.Namespace:
             "Runs a two-agent crew (Feedback Analyst + Action Summariser) to\n"
             "extract themes, classify sentiment, and generate action items from\n"
             "raw customer feedback.\n\n"
-            "Powered by NVIDIA NIM (default: Llama 3.1 8B; set LLM_MODEL for 70B)."
+            "Powered by NVIDIA NIM (default: Qwen4 35B A3B)."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(

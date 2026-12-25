@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from crew import build_crew
+from dotenv import load_dotenv
 from github_client import validate_repo
 from llm import get_llm
 from models import PRReviewOutput
@@ -54,6 +55,7 @@ def parse_args():
 
 def main():
     args = parse_args()
+    load_dotenv(Path(__file__).with_name(".env"))
 
     try:
         owner, repo_name = validate_repo(args.repo)

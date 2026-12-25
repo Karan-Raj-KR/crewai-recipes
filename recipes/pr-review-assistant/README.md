@@ -2,6 +2,8 @@
 
 Fetch GitHub pull request diffs via the GitHub REST API and run a sequential 4-agent CrewAI pipeline (Diff Analyst, Code Reviewer, Style Reviewer, PR Summarizer) to generate a structured, professional Markdown PR review comment ready for human copy-paste onto GitHub.
 
+[Watch the sample review](https://karan-raj-kr.github.io/crewai-recipes/?recipe=pr-review-assistant) in the browser before running it on your own PR.
+
 ---
 
 ## 🔒 Security & Design Principles
@@ -38,31 +40,44 @@ Fetch GitHub pull request diffs via the GitHub REST API and run a sequential 4-a
 
 ---
 
-## Setup & Running
+## Run on your own PR
 
-### 1. Configure Environment
-
-Copy `.env.example` to `.env` and set your API key:
+Use Python 3.10–3.12 and an [NVIDIA NIM API key](https://build.nvidia.com/).
+From the repository root:
 
 ```bash
+cd recipes/pr-review-assistant
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cp .env.example .env
+# Open .env and set LLM_API_KEY.
+python run.py --repo Karan-Raj-KR/crewai-recipes --pr 249 --pretty
 ```
 
-Edit `.env`:
+The sample reviews [the Codespaces setup PR](https://github.com/Karan-Raj-KR/crewai-recipes/pull/249).
+Replace `--repo` and `--pr` with a public pull request you want to review.
+The CLI reads the `.env` beside `run.py`. Shell environment variables take
+precedence. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`
+and copy the template with `Copy-Item .env.example .env`.
 
-```env
-LLM_API_KEY=your-api-key-here
-# Optional: Higher GitHub API rate limits (5,000 req/hr vs 60 req/hr unauthenticated)
-# GITHUB_TOKEN=ghp_your_github_token
+Review the generated Markdown and check findings against the diff before
+publishing. The CLI sends the diff to the configured model provider and writes
+its output locally. Use `--json-out review.json` to save it.
+
+### Use a local model
+
+If you have [Ollama](https://ollama.com/) running, download the sample model with
+`ollama pull qwen2.5:3b` and put these settings in the recipe’s `.env`:
+
+```dotenv
+LLM_API_KEY=ollama
+LLM_BASE_URL=http://127.0.0.1:11434/v1
+LLM_MODEL=qwen2.5:3b
 ```
 
-### 2. Run Review on a Public PR
-
-```bash
-python run.py --repo Karan-Raj-KR/crewai-recipes --pr 187 --pretty
-```
-
----
+Run the same command. Ollama generates the review locally, while the recipe
+still contacts GitHub to fetch the public PR diff.
 
 ## GitHub API Rate Limits
 

@@ -2,7 +2,7 @@
 
 A multi-agent CrewAI workflow that converts PDF and image invoices into validated, structured JSON line items with automated financial arithmetic auditing.
 
-Powered by **CrewAI** and **NVIDIA NIM** (Llama 3.1 8B by default).
+Powered by **CrewAI** and **NVIDIA NIM** (Qwen4 35B A3B by default).
 
 ---
 

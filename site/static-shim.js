@@ -108,10 +108,8 @@
         var banner = document.createElement('div');
         banner.id = 'gallery-banner';
         banner.innerHTML =
-            '<strong>Recorded runs.</strong> Every trace below is a real run against ' +
-            'Llama 3.1 8B on NVIDIA NIM, captured and replayed here — no server, no API key needed. ' +
-            'Inputs are fixed to what was recorded. ' +
-            '<a href="https://github.com/Karan-Raj-KR/crewai-recipes#-quickstart">Clone it to run your own →</a>';
+            '<strong>Recorded runs.</strong> Watch a real CrewAI run with fixed inputs. ' +
+            'No API key needed. <a href="https://github.com/Karan-Raj-KR/crewai-recipes#run-your-first-recipe">Set up a live run</a>';
         document.body.insertBefore(banner, document.body.firstChild);
     });
 })();

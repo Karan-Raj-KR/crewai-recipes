@@ -1670,6 +1670,25 @@
             .topbar-controls { gap: 6px; }
             .elapsed-timer { display: none; }
         }
+        .recording-meta, .recording-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: .55rem 1rem;
+            color: var(--text-muted);
+            font-size: .78rem;
+            line-height: 1.6;
+        }
+        .recording-meta { margin-block: .85rem; }
+        .recording-links { margin-top: 1rem; }
+        .recording-meta[hidden], .recording-links[hidden], #recording-source[hidden] { display: none; }
+        .recording-meta a, .recording-links a { color: var(--primary); text-underline-offset: .2em; }
+        body[data-gallery] .run-options, body[data-gallery] .control-group { display: none; }
+        @media (max-width: 680px) {
+            body[data-gallery] .app-shell { display: flex; flex-direction: column; min-width: 0; }
+            body[data-gallery] .config-col { order: -2; width: 100%; min-width: 0; }
+            body[data-gallery] .output-col { order: -1; width: 100%; min-width: 0; }
+        }
     </style>
 </head>
 <body>
@@ -1679,7 +1698,7 @@
         <div class="brand-mark" aria-hidden="true">🤖</div>
         <div>
             <h1 class="brand-name">CrewAI Playground <span class="dim">/ recipes</span></h1>
-            <p class="brand-sub">Watch a multi-agent crew work. Your API key never leaves your machine.</p>
+            <p class="brand-sub">Run recipes with your configured model provider.</p>
         </div>
     </div>
 
@@ -1744,13 +1763,17 @@
             </div>
             <p class="recipe-desc" id="recipe-desc">Pick a recipe to see its inputs, then run it.</p>
 
+            <div class="recording-meta" id="recording-meta" hidden>
+                <span id="recording-details"></span>
+                <a id="recording-source" target="_blank" rel="noopener noreferrer" hidden>View source PR</a>
+            </div>
             <div id="dynamic-inputs"></div>
 
             <div class="run-row">
                 <div class="run-actions">
                     <button id="run-btn" class="run-btn" disabled title="Run recipe (⌘/Ctrl+Enter)">
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-                        Run Recipe
+                        <span id="run-label">Run Recipe</span>
                     </button>
                     <button id="clear-output" class="clear-output-btn" type="button" aria-label="Clear output" title="Clear output">Clear output</button>
                 </div>
@@ -1768,6 +1791,11 @@
                 </div>
             </div>
 
+            <div class="recording-links" id="recording-links" hidden>
+                <a id="recording-guide">Run with your own inputs</a>
+                <a id="recording-share">Link to this replay</a>
+                <span id="recording-share-status" role="status"></span>
+            </div>
             <div id="error-msg" class="error-msg" role="alert"></div>
         </div>
     </section>
@@ -1950,7 +1978,7 @@
             keyLabel: 'Get free key at build.nvidia.com',
             env: {
                 LLM_BASE_URL: 'https://integrate.api.nvidia.com/v1',
-                LLM_MODEL:    'meta/llama-3.1-8b-instruct',
+                LLM_MODEL:    'qwen/qwen4-35b-a3b',
                 LLM_API_KEY:  'nvapi-your-key-here',
             },
         },
@@ -2224,6 +2252,52 @@
 
     // ── Recipe loading ────────────────────────────────────────────
     let recipesData = [];
+    const isGallery = Boolean(window.__STATIC_GALLERY__);
+    const recordingShare = document.getElementById('recording-share');
+    const recordingShareStatus = document.getElementById('recording-share-status');
+    if (isGallery) {
+        document.body.dataset.gallery = '';
+        document.querySelector('.brand-name').textContent = 'CrewAI Recipes';
+        document.querySelector('.brand-sub').textContent = 'Watch recorded multi-agent workflows.';
+        document.getElementById('run-label').textContent = 'Replay recording';
+        runBtn.title = 'Replay recording';
+        recordingShare.addEventListener('click', async event => {
+            if (!navigator.clipboard || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            try {
+                await navigator.clipboard.writeText(recordingShare.href);
+                recordingShareStatus.textContent = 'Link copied';
+            } catch {
+                recordingShareStatus.textContent = 'Copy the link from the address bar.';
+            }
+        });
+        document.querySelector('.tl-empty-sub').textContent =
+            'Replay the recording to see each agent’s work and the final result.';
+    }
+
+    function updateRecordingLinks(recipe) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('recipe', recipe.id);
+        window.history.replaceState(null, '', url);
+        recordingShare.href = url.href;
+        recordingShareStatus.textContent = '';
+
+        const details = document.getElementById('recording-details');
+        const day = recipe.recorded_at?.slice(0, 10);
+        details.textContent = [day, recipe.model].filter(Boolean).join(' · ');
+
+        const guide = document.getElementById('recording-guide');
+        guide.href = `https://github.com/Karan-Raj-KR/crewai-recipes/tree/main/recipes/${encodeURIComponent(recipe.id)}`;
+        guide.textContent = recipe.id === 'pr-review-assistant' ? 'Run on your own PR' : 'Run with your own inputs';
+
+        const source = document.getElementById('recording-source');
+        const repo = recipe.inputs.find(input => input.name === 'repo')?.example;
+        const number = recipe.inputs.find(input => input.name === 'pr_number')?.example;
+        source.hidden = !(recipe.id === 'pr-review-assistant' && /^[\w.-]+\/[\w.-]+$/.test(repo) && /^\d+$/.test(number));
+        if (!source.hidden) source.href = `https://github.com/${repo}/pull/${number}`;
+        document.getElementById('recording-meta').hidden = !details.textContent && source.hidden;
+        document.getElementById('recording-links').hidden = false;
+    }
 
     // The recorded descriptions open with markdown artifacts like
     // "> ✅**Status: Stable** — ..." — lift the status into a chip, drop the noise.
@@ -2249,8 +2323,16 @@
             const data = await res.json();
             recipesData = data.recipes;
             renderRecipeRail();
+            if (isGallery) {
+                const requested = new URLSearchParams(window.location.search).get('recipe');
+                const selected = recipesData.find(recipe => recipe.id === requested)
+                    ?? recipesData.find(recipe => recipe.id === 'pr-review-assistant')
+                    ?? recipesData[0];
+                if (selected) selectRecipe(selected.id);
+            }
         } catch (e) {
-            showError("Failed to load recipes. Is the backend running?");
+            showError(isGallery ? 'Could not load recordings. Refresh to try again.' :
+                'Failed to load recipes. Is the backend running?');
         }
     }
 
@@ -2262,6 +2344,7 @@
             btn.type = 'button';
             btn.className = 'recipe-item';
             btn.dataset.id = r.id;
+            btn.setAttribute('aria-pressed', 'false');
             const { text } = cleanDescription(r.description);
             btn.innerHTML = `
                 <span class="recipe-item-name">${escapeHTML(r.id)}</span>
@@ -2275,7 +2358,9 @@
     function selectRecipe(recipeId) {
         currentRecipeId = recipeId;
         recipeRail.querySelectorAll('.recipe-item').forEach(el => {
-            el.classList.toggle('selected', el.dataset.id === recipeId);
+            const selected = el.dataset.id === recipeId;
+            el.classList.toggle('selected', selected);
+            el.setAttribute('aria-pressed', String(selected));
         });
         renderInputsForRecipe(recipeId);
     }
@@ -2294,6 +2379,7 @@
             return;
         }
 
+        if (isGallery) updateRecordingLinks(recipe);
         const { status, text } = cleanDescription(recipe.description);
         recipeTitle.textContent = recipe.id;
         if (status && recipeStatus) {

@@ -39,7 +39,7 @@ Blog Topic & Keywords
 
 ## Token Budget & Model Optimization Note
 
-`llm.py` defaults to `meta/llama-3.1-8b-instruct` with `max_tokens=2048`. To ensure complete generation across all 4 sequential agents without mid-sentence truncation, the Writer agent is explicitly scoped to produce a concise short-form blog post (under 500 words).
+`llm.py` defaults to `qwen/qwen4-35b-a3b` with `max_tokens=2048`. To ensure complete generation across all 4 sequential agents without mid-sentence truncation, the Writer agent is explicitly scoped to produce a concise short-form blog post (under 500 words).
 
 ## Setup
 

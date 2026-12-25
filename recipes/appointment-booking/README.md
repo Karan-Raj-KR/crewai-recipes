@@ -1,6 +1,6 @@
 # 📅 Recipe: Appointment Booking
 
-A three-agent CrewAI crew that processes appointment booking requests, matches preferences against available calendar slots, and drafts a professional confirmation email — all powered by **NVIDIA NIM (Llama 3.1 8B Instruct)**.
+A three-agent CrewAI crew that processes appointment booking requests, matches preferences against available calendar slots, and drafts a professional confirmation email — all powered by **NVIDIA NIM (Qwen4 35B A3B)**.
 
 **Time to first run: ~5 minutes** — clone, install, set key, run.
 
@@ -30,7 +30,7 @@ Booking Request (name, email, meeting type, preferred times, notes)
    Email Draft (subject + greeting + 2–3 slot options + sign-off)
 ```
 
-**Model used:** `meta/llama-3.1-8b-instruct` via NVIDIA NIM  
+**Default model:** `qwen/qwen4-35b-a3b` via NVIDIA NIM
 **LLM calls:** 3 (one per task/agent)  
 **Typical run time:** ~15–30 seconds  
 
