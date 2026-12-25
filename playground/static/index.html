@@ -3062,6 +3062,7 @@
         // Clearing output must never kill a live run: if a run is in
         // progress, do nothing. Stop the run first, then Clear.
         if (currentAbortController) return;
+        clearResultStats();
         // If there's a streaming-response container, clear that too.
         const streamContainer = document.getElementById("progress-stream");
         if (streamContainer) {
@@ -3228,17 +3229,6 @@
     renderHistory();
     setOutput('', 'TEXT');
     clearResultStats();
-
-    // Hook up clear-output button (if landed or added dynamically) (#173)
-    const clearOutputBtn = document.getElementById('clear-output');
-    if (clearOutputBtn) {
-        clearOutputBtn.addEventListener('click', clearResultStats);
-    }
-    document.addEventListener('click', (e) => {
-        if (e.target && (e.target.id === 'clear-output' || (e.target.closest && e.target.closest('#clear-output, .clear-output-btn')))) {
-            clearResultStats();
-        }
-    });
 
     resultPanel.innerHTML = `
         <div class="result-empty">
