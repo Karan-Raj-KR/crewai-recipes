@@ -1,0 +1,84 @@
+[
+  {
+    "id": "enterprise-fintech-lead",
+    "description": "High intent enterprise FinTech prospect with 500+ employees and verified budget.",
+    "inputs": {
+      "company": "Meridian FinTech",
+      "description": "VP of Engineering at 800-person FinTech firm looking to migrate 40 microservices to Kubernetes within Q1. Budget approved: $150k.",
+      "json_output": true
+    },
+    "sample_output": "{\n  \"industry_fit\": {\n    \"score\": 24,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"company_size_fit\": {\n    \"score\": 24,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"pain_point_acuity\": {\n    \"score\": 24,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"budget_growth_signal\": {\n    \"score\": 23,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"total_score\": 95,\n  \"verdict\": \"HOT\",\n  \"next_action\": \"Schedule a FinTech enterprise sales demo.\"\n}",
+    "expected": {
+      "format": "json",
+      "required_keys": [
+        "industry_fit",
+        "company_size_fit",
+        "pain_point_acuity",
+        "budget_growth_signal",
+        "total_score",
+        "verdict",
+        "next_action"
+      ],
+      "must_include": [
+        "HOT",
+        "demo"
+      ],
+      "must_not_include": [
+        "COLD",
+        "TODO"
+      ],
+      "rubric": {
+        "tier_accuracy": {
+          "weight": 0.4,
+          "keywords": [
+            "HOT",
+            "FinTech"
+          ]
+        },
+        "actionability": {
+          "weight": 0.3,
+          "keywords": [
+            "demo",
+            "schedule",
+            "sales"
+          ]
+        },
+        "completeness": {
+          "weight": 0.3,
+          "min_words": 15
+        }
+      },
+      "passing_threshold": 0.8
+    }
+  },
+  {
+    "id": "unqualified-student-lead",
+    "description": "Student or personal hobbyist with zero budget and exploratory question.",
+    "inputs": {
+      "company": "Student Research Project",
+      "description": "High school student doing a science fair project on LLMs, looking for free trial credits.",
+      "json_output": true
+    },
+    "sample_output": "{\n  \"industry_fit\": {\n    \"score\": 3,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"company_size_fit\": {\n    \"score\": 1,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"pain_point_acuity\": {\n    \"score\": 6,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"budget_growth_signal\": {\n    \"score\": 0,\n    \"rationale\": \"Based on the supplied lead description.\"\n  },\n  \"total_score\": 10,\n  \"verdict\": \"COLD\",\n  \"next_action\": \"Share the documentation and community examples.\"\n}",
+    "expected": {
+      "format": "json",
+      "required_keys": [
+        "industry_fit",
+        "company_size_fit",
+        "pain_point_acuity",
+        "budget_growth_signal",
+        "total_score",
+        "verdict",
+        "next_action"
+      ],
+      "must_include": [
+        "COLD",
+        "documentation"
+      ],
+      "must_not_include": [
+        "HOT",
+        "TODO"
+      ]
+    }
+  }
+]

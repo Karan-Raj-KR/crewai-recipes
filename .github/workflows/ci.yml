@@ -57,6 +57,19 @@ jobs:
       - run: ruff check recipes/ playground/ tools/ tests/
       - run: ruff format --check recipes/ playground/ tools/ tests/
 
+  evals:
+    name: Offline recipe evaluations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pytest "ruff==0.15.10"
+      - run: ruff check evals/ && ruff format --check evals/
+      - run: python -m pytest tests/test_evals.py -q
+      - run: python -m evals.runner --all --format json
+
   # Emit the recipe list so import checks cover recipes added later without
   # anyone hand-copying a job into this file.
   discover:
