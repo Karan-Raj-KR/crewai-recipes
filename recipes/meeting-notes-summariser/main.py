@@ -6,9 +6,10 @@ missing owners and dates.
 
     python main.py
 """
-from crew import build_crew  
-from models import MeetingNotesResult  
-from run import format_markdown  
+
+from crew import build_crew
+from models import MeetingNotesResult
+from run import format_markdown
 
 from dotenv import load_dotenv
 

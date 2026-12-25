@@ -1,5 +1,7 @@
 # 📝 Meeting Notes Summariser
 
+Use transcripts you can share with the configured model provider. Remove confidential and personal details before sending meeting notes to a hosted model.
+
 Turn a meeting transcript into structured decisions, action items, risks, open questions, and a ready-to-send follow-up email, using two agents in a sequential CrewAI crew.
 
 ---

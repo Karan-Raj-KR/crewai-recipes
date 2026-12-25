@@ -1,5 +1,7 @@
 # 🚨 Recipe: Automated Incident Postmortem
 
+Use sanitized logs and deployment summaries. Remove credentials and customer data before sending incident material to a hosted model.
+
 > ✅ **Status: Stable** — A multi-agent DevSecOps / SRE workflow that automates technical incident reconstruction, Five Whys root cause diagnosis, and blameless postmortem generation. Powered by NVIDIA NIM and CrewAI.
 
 A three-agent CrewAI workflow: **SRE Incident Chronologist** → **Systems & Software Root Cause Investigator** → **Lead Technical Incident Documentarian**.
