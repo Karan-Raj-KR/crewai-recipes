@@ -1,12 +1,17 @@
 """Unit tests for the recipe evaluation and benchmark harness."""
 
 import json
+import sys
+from contextlib import contextmanager
+from types import SimpleNamespace
+
+import pytest
 
 from evals.evaluators.keyword_eval import KeywordEvaluator
 from evals.evaluators.rubric_eval import RubricEvaluator
 from evals.evaluators.schema_eval import SchemaEvaluator
 from evals.reporter import BenchmarkReporter, BenchmarkRunRecord
-from evals.runner import run_evaluations
+from evals.runner import run_evaluations, run_live_recipe
 
 
 def test_schema_evaluator_valid_json() -> None:
@@ -134,3 +139,49 @@ def test_runner_offline_execution() -> None:
     assert stats["total"] >= 3
     assert stats["passed"] == stats["total"]
     assert stats["failed"] == 0
+
+
+def test_schema_required_keys_require_object() -> None:
+    result = SchemaEvaluator().evaluate('["name"]', {"required_keys": ["name"]})
+    assert not result.passed
+
+
+@pytest.mark.parametrize("name", ["nonexistent-recipe", "invalid metric"])
+def test_invalid_selection_fails_instead_of_passing_empty_report(name) -> None:
+    kwargs = (
+        {"metric_filter": name} if name == "invalid metric" else {"recipe_name": name}
+    )
+    with pytest.raises(ValueError):
+        run_evaluations(**kwargs)
+
+
+def test_empty_custom_dataset_fails(tmp_path) -> None:
+    dataset = tmp_path / "empty.json"
+    dataset.write_text("[]", encoding="utf-8")
+    with pytest.raises(ValueError, match="nonempty"):
+        run_evaluations(dataset_path=dataset)
+
+
+def test_live_runs_use_each_recipes_isolated_loader(monkeypatch) -> None:
+    attempted = []
+
+    @contextmanager
+    def context(recipe_dir, name):
+        assert (recipe_dir / "crew.py").is_file()
+        attempted.append(name)
+        result = SimpleNamespace(
+            pydantic=SimpleNamespace(
+                model_dump_json=lambda: json.dumps({"recipe": name})
+            ),
+        )
+        crew = SimpleNamespace(kickoff=lambda: result)
+        yield SimpleNamespace(
+            load_crew=lambda path: SimpleNamespace(build_crew=lambda **inputs: crew)
+        )
+
+    monkeypatch.setitem(
+        sys.modules, "playground.main", SimpleNamespace(isolated_recipe_context=context)
+    )
+    for name in ("lead-qualification", "invoice-extractor"):
+        assert json.loads(run_live_recipe(name, {})) == {"recipe": name}
+    assert attempted == ["lead-qualification", "invoice-extractor"]

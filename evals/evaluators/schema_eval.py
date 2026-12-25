@@ -60,7 +60,15 @@ class SchemaEvaluator(BaseEvaluator):
                     details={"error": "JSONDecodeError"},
                 )
 
-            if isinstance(parsed, dict) and required_keys:
+            if required_keys and not isinstance(parsed, dict):
+                return EvaluationResult(
+                    metric_name=self.metric_name,
+                    passed=False,
+                    score=0.0,
+                    feedback="Expected a JSON object with the required keys.",
+                )
+
+            if required_keys:
                 missing = [k for k in required_keys if k not in parsed]
                 if missing:
                     score = (len(required_keys) - len(missing)) / len(required_keys)
@@ -112,7 +120,7 @@ class SchemaEvaluator(BaseEvaluator):
 
         return EvaluationResult(
             metric_name=self.metric_name,
-            passed=True,
-            score=1.0,
-            feedback=f"Unrecognized format '{output_format}'; defaulted to pass.",
+            passed=False,
+            score=0.0,
+            feedback=f"Unrecognized format: {output_format}.",
         )

@@ -7,9 +7,9 @@ The `evals/` benchmark engine provides standardized, deterministic validation an
 ## Capabilities
 
 1. **Schema Compliance (`SchemaEvaluator`):** Validates that recipes emit valid JSON or structured Markdown conforming to required keys, sections, and types.
-2. **Keyword & Ground-Truth Verification (`KeywordEvaluator`):** Asserts the presence of mandatory technical terminology and absence of hallucinations or forbidden placeholder strings (`TODO`, `undefined`).
+2. **Keyword & Ground-Truth Verification (`KeywordEvaluator`):** Asserts the presence of mandatory technical terminology and absence of specified forbidden words or placeholders (`TODO`, `undefined`).
 3. **Rubric-Based Scoring (`RubricEvaluator`):** Multi-dimensional weighted scoring assessing completeness, actionability, and detail depth.
-4. **Hermetic Offline Testing:** Standard evaluations run instantaneously using reference output benchmarks without incurring API costs or requiring network access in CI.
+4. **Hermetic Offline Testing:** Standard evaluations run on reference fixtures without incurring API costs or requiring network access in CI.
 
 ---
 
@@ -40,6 +40,19 @@ python -m evals.runner --all --format json
 ```
 
 ---
+
+## Live evaluation
+
+Install the playground dependencies and the requirements for the recipes you
+want to evaluate. Set your provider credentials, then run:
+
+```bash
+python -m evals.runner --recipe lead-qualification --live
+```
+
+Live mode executes recipes and sends inputs to the configured provider. Use only
+data you are allowed to share. Offline mode checks sample outputs and does not
+measure model performance.
 
 ## Adding Evaluation Datasets
 
