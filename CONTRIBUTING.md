@@ -47,6 +47,10 @@ You don't need any prior open-source experience. If this is your first PR, follo
 **Stuck?** Comment on the issue or PR. Questions are welcome; nobody expects you to know everything.
 **Gone quiet?** If an assignment has no activity for 3 weeks, a bot checks in. If there's no reply a week later, the issue is freed for someone else. You can always claim it again.
 
+### Zero-install path (Codespaces)
+
+Prefer not to install anything locally? Open the repository and click **Code → Codespaces → Create codespace on main**. The dev container installs the development tools, playground dependencies, and the lead-qualification recipe dependencies. Ruff, pytest, and the playground are ready to use, and port 8000 is forwarded.
+
 ---
 
 ## Code of Conduct

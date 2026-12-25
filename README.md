@@ -79,7 +79,11 @@ A recipe exposes `build_crew(**inputs)` in `crew.py` and describes its inputs in
 
 ## Contributing
 
-Start with the [contributor guide](./CONTRIBUTING.md) or choose an [unassigned good first issue](https://github.com/Karan-Raj-KR/crewai-recipes/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22+no%3Aassignee). The recipe contract and gallery replay checks run offline. Run these commands from the repository root:
+Start with the [contributor guide](./CONTRIBUTING.md) or choose an [unassigned good first issue](https://github.com/Karan-Raj-KR/crewai-recipes/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22+no%3Aassignee).
+
+Prefer not to install anything locally? Open the repository and click **Code → Codespaces → Create codespace on main**. The dev container prepares Ruff, pytest, the playground, and the lead-qualification recipe in your browser.
+
+The recipe contract and gallery replay checks run offline. Run these commands from the repository root:
 
 ```bash
 python -m pip install -r requirements-dev.txt
