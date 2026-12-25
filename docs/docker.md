@@ -81,7 +81,7 @@ cp playground/.env.example playground/.env
 
 # 3. Run — pass playground/.env at runtime
 docker run --rm \
-    -p 8000:8000 \
+    -p 127.0.0.1:8000:8000 \
     --env-file playground/.env \
     crewai-playground
 ```
@@ -89,7 +89,7 @@ docker run --rm \
 **Windows (PowerShell):**
 ```powershell
 docker run --rm `
-    -p 8000:8000 `
+    -p 127.0.0.1:8000:8000 `
     --env-file playground/.env `
     crewai-playground
 ```
@@ -160,7 +160,7 @@ Three supported patterns — choose whichever fits your workflow:
 
 ```bash
 # Playground
-docker run --rm -p 8000:8000 --env-file playground/.env crewai-playground
+docker run --rm -p 127.0.0.1:8000:8000 --env-file playground/.env crewai-playground
 
 # CLI recipe
 docker run --rm --env-file recipes/lead-qualification/.env crewai-lead --company "..."
@@ -178,7 +178,7 @@ Already wired up in the repo's `docker-compose.yml`. No extra flags needed — j
 docker run --rm \
     -e LLM_API_KEY="nvapi-your-key" \
     -e LLM_MODEL="meta/llama-3.3-70b-instruct" \
-    -p 8000:8000 \
+    -p 127.0.0.1:8000:8000 \
     crewai-playground
 ```
 
@@ -218,7 +218,7 @@ docker build --no-cache --build-arg MODE=playground -t crewai-playground .
 | Problem | Likely cause | Fix |
 |---|---|---|
 | `❌ LLM_API_KEY is not set` | `.env` not passed at runtime | Add `--env-file playground/.env` to your `docker run`, or check `playground/.env` exists |
-| Browser shows connection refused | Container not started or wrong port | Ensure `-p 8000:8000` flag is present; check `docker ps` |
+| Browser shows connection refused | Container not started or wrong port | Ensure `-p 127.0.0.1:8000:8000` flag is present; check `docker ps` |
 | `ModuleNotFoundError` | Wrong build arg used | Rebuild: `docker build --build-arg MODE=playground ...` |
 | Recipe not appearing in UI | Recipe missing `crew.py` | Check `recipes/<name>/crew.py` exists |
 | `docker: command not found` | Docker not installed | Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) |

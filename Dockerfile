@@ -6,7 +6,7 @@
 #   MODE=playground  (default)
 #     Runs the FastAPI + uvicorn web playground on port 8000.
 #     Build:  docker build --build-arg MODE=playground -t crewai-playground .
-#     Run:    docker run --rm -p 8000:8000 --env-file playground/.env crewai-playground
+#     Run:    docker run --rm -p 127.0.0.1:8000:8000 --env-file playground/.env crewai-playground
 #     Open:   http://localhost:8000
 #
 #   MODE=recipe
@@ -81,7 +81,7 @@ EXPOSE 8000
 # entrypoint.sh reads $MODE and $RECIPE at runtime.
 #
 # Playground:
-#   docker run --rm -p 8000:8000 --env-file playground/.env crewai-playground
+#   docker run --rm -p 127.0.0.1:8000:8000 --env-file playground/.env crewai-playground
 #
 # Recipe (args are forwarded with correct quoting via "$@"):
 #   docker run --rm --env-file recipes/lead-qualification/.env crewai-lead \

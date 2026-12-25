@@ -1,6 +1,6 @@
 # CrewAI Recipes Playground
 
-A local, lightweight web interface to test your recipes. **This runs entirely on your local machine; your API key never leaves your device.**
+A local web interface for testing recipes. The server reads your model credentials from its environment and sends requests, including recipe inputs, to the configured model provider. Keep the playground on a local interface.
 
 ![Playground UI](./static/screenshots/playground-home.png)
 ## Quickstart

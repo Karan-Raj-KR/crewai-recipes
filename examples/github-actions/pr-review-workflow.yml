@@ -1,12 +1,9 @@
-# Example: Automated PR Code Review using the pr-review-assistant recipe
-# Copy this file to .github/workflows/pr-review.yml in your repository.
-
+# Copy this example to .github/workflows/pr-review.yml after configuring LLM_API_KEY.
 name: Automated PR Review
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,12 +13,13 @@ jobs:
   review:
     name: Multi-Agent PR Review
     runs-on: ubuntu-latest
-    if: github.actor != 'dependabot[bot]'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     steps:
-      - name: Checkout repository
+      - name: Check out the base revision
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -29,25 +27,20 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: |
-          pip install -r recipes/pr-review-assistant/requirements.txt
+        run: python -m pip install -r recipes/pr-review-assistant/requirements.txt
 
-      - name: Extract PR diff
-        run: |
-          git diff origin/${{ github.base_ref }}...HEAD > pr_diff.txt
-          head -n 20 pr_diff.txt
-
-      - name: Run Review Assistant Crew
+      - name: Generate the review
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_MODEL: meta/llama-3.1-8b-instruct
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           python recipes/pr-review-assistant/run.py \
-            --diff-path pr_diff.txt \
-            --output-path pr_review.md
+            --repo "$GITHUB_REPOSITORY" --pr "$PR_NUMBER" --json-out pr_review.json
+          jq -er '.markdown_comment | select(type == "string" and length > 0)' pr_review.json > pr_review.md
 
-      - name: Post Review Comment
+      - name: Post the review comment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr comment ${{ github.event.pull_request.number }} --body-file pr_review.md
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file pr_review.md

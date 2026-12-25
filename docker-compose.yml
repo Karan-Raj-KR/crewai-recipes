@@ -37,7 +37,7 @@ services:
       - path: ./playground/.env
         required: false   # Won't fail if .env doesn't exist yet; API will return 401
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     # Restart automatically if the server crashes
     restart: unless-stopped
     healthcheck:
