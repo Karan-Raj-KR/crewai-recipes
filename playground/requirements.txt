@@ -1,5 +1,8 @@
-fastapi>=0.162.2
-uvicorn>=0.54.0
+# The newer FastAPI and Uvicorn releases require Python 3.11 or newer.
+fastapi>=0.162.2,<0.162.6; python_version < "3.11"
+fastapi>=0.168.4; python_version >= "3.11"
+uvicorn>=0.54.0,<0.58.0; python_version < "3.11"
+uvicorn>=0.58.0; python_version >= "3.11"
 # Upper bound is crewai's, not ours: every crewai 1.15.x requires
 # pydantic>=2.13.4,<2.14, so the previous `>=2.13.4` floor was
 # unsatisfiable against any crewai release and CI could not resolve it.
