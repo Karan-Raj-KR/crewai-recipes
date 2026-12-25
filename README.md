@@ -74,6 +74,7 @@ A recipe exposes `build_crew(**inputs)` in `crew.py` and describes its inputs in
 - [Architecture](./docs/architecture.md) and [CrewAI glossary](./docs/glossary.md)
 - [Write a recipe](./docs/writing-a-recipe.md) and [replay recordings in the gallery](./site/README.md)
 - [GitHub Actions integration example](./docs/github-actions-integration.md)
+- [Nightly recipe with GitHub Actions](./docs/integrations/github-action.md) — fixed input, Secrets and an output artifact
 - [Changelog](./CHANGELOG.md)
 
 ## Contributing
