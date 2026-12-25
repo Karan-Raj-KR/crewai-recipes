@@ -451,10 +451,10 @@ def execute_recipe_stream(
             )
             return
 
+        telemetry = PlaygroundTelemetryHandler(emit_callback=push_event)
         try:
             crew = module.build_crew(**inputs)
             crew.verbose = True
-            telemetry = PlaygroundTelemetryHandler(emit_callback=push_event)
 
             def step_cb(step):
                 if stop_event.is_set():
