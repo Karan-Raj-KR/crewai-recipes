@@ -23,5 +23,8 @@
     }
   },
   "forwardPorts": [8000],
-  "postCreateCommand": "pip install pytest pytest-mock ruff==0.15.10"
+  "portsAttributes": {
+    "8000": { "label": "Playground" }
+  },
+  "postCreateCommand": "pip install -r requirements-dev.txt && pip install -r playground/requirements.txt && pip install -r recipes/lead-qualification/requirements.txt"
 }

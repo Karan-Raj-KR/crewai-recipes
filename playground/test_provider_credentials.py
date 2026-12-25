@@ -199,11 +199,15 @@ def test_provider_preflight(environment, selected_key, path, execution, caplog, 
     else:
         if path == "http":
             assert result.status_code == 200
-            assert result.json() == {"output": "Offline answer", "cached": False}
+            payload = result.json()
+            expected = {"output": "Offline answer", "cached": False}
         else:
-            assert result == [
-                {"type": "complete", "output": "Offline answer", "cached": False}
-            ]
+            assert len(result) == 1
+            payload = result[0]
+            expected = {"type": "complete", "output": "Offline answer", "cached": False}
+        assert payload.pop("latency_seconds") >= 0
+        assert payload.pop("usage") is None
+        assert payload == expected
         execution.build_crew.assert_called_once_with(**INPUTS)
         execution.crew.kickoff.assert_called_once_with()
         execution.llm.assert_called_once()

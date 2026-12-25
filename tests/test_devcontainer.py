@@ -21,3 +21,6 @@ def test_devcontainer_configuration_validity():
     assert "charliermarsh.ruff" in vscode["extensions"]
 
     assert "postCreateCommand" in data
+    assert "requirements-dev.txt" in data["postCreateCommand"]
+    assert "playground/requirements.txt" in data["postCreateCommand"]
+    assert 8000 in data.get("forwardPorts", [])

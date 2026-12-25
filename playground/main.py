@@ -26,6 +26,11 @@ except ImportError:
     from playground.rate_limiter import SlidingWindowRateLimiter, get_client_ip
 
 try:
+    from contracts import load_contract_for_recipe, validate_recipe_inputs
+except ImportError:
+    from playground.contracts import load_contract_for_recipe, validate_recipe_inputs
+
+try:
     from telemetry import PlaygroundTelemetryHandler
 except ImportError:
     from playground.telemetry import PlaygroundTelemetryHandler
@@ -304,6 +309,29 @@ class isolated_recipe_context:
             _thread_local.req_id = None
 
 
+def extract_usage_metrics(crew: object, result: object = None) -> dict[str, int] | None:
+    """Read CrewAI's usage counters when the installed version exposes them."""
+    fields = (
+        "total_tokens",
+        "prompt_tokens",
+        "completion_tokens",
+        "successful_requests",
+    )
+    for candidate in (crew, result):
+        try:
+            usage = getattr(candidate, "usage_metrics", None)
+            if callable(usage):
+                usage = usage()
+            dump = getattr(usage, "model_dump", None)
+            if callable(dump):
+                usage = dump()
+            if isinstance(usage, dict) and any(field in usage for field in fields):
+                return {field: int(usage.get(field, 0) or 0) for field in fields}
+        except Exception:  # Usage reporting must not make a successful run fail.
+            continue
+    return None
+
+
 @app.get("/health")
 def health() -> dict:
     """Liveness endpoint. Returns the number of discovered recipes."""
@@ -358,22 +386,6 @@ def run_recipe(req: RunRequest, request: Request):
         f"Incoming request to run recipe '{req.recipe}' with inputs: {sanitized_inputs}"
     )
 
-    if not (req.no_cache or req.bypass_cache):
-        cached_output = response_cache.get(req.recipe, req.inputs)
-        if cached_output is not None:
-            logger.info(
-                f"Recipe '{req.recipe}' returned cached result (bypassed LLM call)"
-            )
-            return {"output": cached_output, "cached": True}
-
-    if not has_provider_credentials():
-        logger.error(
-            f"Recipe '{req.recipe}' failed: Missing API keys (Execution time: {time.time() - start_time:.2f}s)"
-        )
-        raise HTTPException(
-            status_code=401, detail="LLM_API_KEY is not set in the environment."
-        )
-
     recipe_dir = (RECIPES_DIR / req.recipe).resolve()
     if not recipe_dir.is_relative_to(RECIPES_DIR.resolve()):
         raise HTTPException(status_code=400, detail="Invalid recipe name")
@@ -383,6 +395,38 @@ def run_recipe(req: RunRequest, request: Request):
             f"Recipe '{req.recipe}' failed: Not found (Execution time: {time.time() - start_time:.2f}s)"
         )
         raise HTTPException(status_code=404, detail="Recipe not found")
+
+    contract = load_contract_for_recipe(recipe_dir)
+    if contract:
+        validated_inputs, errors = validate_recipe_inputs(contract, req.inputs)
+        if errors:
+            logger.warning(f"Recipe '{req.recipe}' input validation failed: {errors}")
+            raise HTTPException(
+                status_code=422,
+                detail={"message": "Input validation failed", "errors": errors},
+            )
+        req.inputs = validated_inputs
+
+    if not (req.no_cache or req.bypass_cache):
+        cached_output = response_cache.get(req.recipe, req.inputs)
+        if cached_output is not None:
+            logger.info(
+                f"Recipe '{req.recipe}' returned cached result (bypassed LLM call)"
+            )
+            return {
+                "output": cached_output,
+                "cached": True,
+                "latency_seconds": 0.0,
+                "usage": None,
+            }
+
+    if not has_provider_credentials():
+        logger.error(
+            f"Recipe '{req.recipe}' failed: Missing API keys (Execution time: {time.time() - start_time:.2f}s)"
+        )
+        raise HTTPException(
+            status_code=401, detail="LLM_API_KEY is not set in the environment."
+        )
 
     with isolated_recipe_context(recipe_dir, req.recipe) as ctx:
         module = ctx.load_crew(crew_path)
@@ -396,14 +440,23 @@ def run_recipe(req: RunRequest, request: Request):
             )
         try:
             crew = module.build_crew(**req.inputs)
+            start_perf = time.perf_counter()
             result = crew.kickoff()
+            latency_seconds = round(time.perf_counter() - start_perf, 2)
+            usage = extract_usage_metrics(crew, result)
+
             output_str = str(result)
             response_cache.set(req.recipe, req.inputs, output_str)
             exec_time = time.time() - start_time
             logger.info(
                 f"Recipe '{req.recipe}' completed successfully in {exec_time:.2f}s"
             )
-            return {"output": output_str, "cached": False}
+            return {
+                "output": output_str,
+                "cached": False,
+                "latency_seconds": latency_seconds,
+                "usage": usage,
+            }
         except Exception as e:  # noqa: BLE001
             exec_time = time.time() - start_time
             err_str = str(e)
@@ -424,15 +477,6 @@ def execute_recipe_stream(
     recipe_name: str, inputs: dict, push_event, stop_event: threading.Event
 ):
     """Executes crew.kickoff() in a worker thread, capturing step/task callbacks and stdout logs."""
-    if not has_provider_credentials():
-        push_event(
-            {
-                "type": "error",
-                "error": "API Key is missing. Please check your .env file.",
-            }
-        )
-        return
-
     recipe_dir = (RECIPES_DIR / recipe_name).resolve()
     if not recipe_dir.is_relative_to(RECIPES_DIR.resolve()):
         push_event({"type": "error", "error": "Invalid recipe name"})
@@ -440,6 +484,29 @@ def execute_recipe_stream(
     crew_path = recipe_dir / "crew.py"
     if not recipe_dir.exists() or not crew_path.exists():
         push_event({"type": "error", "error": "Recipe not found"})
+        return
+
+    contract = load_contract_for_recipe(recipe_dir)
+    if contract:
+        validated_inputs, errors = validate_recipe_inputs(contract, inputs)
+        if errors:
+            push_event(
+                {
+                    "type": "error",
+                    "error": f"Input validation failed: {'; '.join(errors)}",
+                    "details": errors,
+                }
+            )
+            return
+        inputs = validated_inputs
+
+    if not has_provider_credentials():
+        push_event(
+            {
+                "type": "error",
+                "error": "API Key is missing. Please check your .env file.",
+            }
+        )
         return
 
     with isolated_recipe_context(recipe_dir, recipe_name) as ctx:
@@ -519,14 +586,23 @@ def execute_recipe_stream(
             redirector = ThreadSafeStreamRedirector(old_stdout, log_cb)
             sys.stdout = redirector
             try:
+                start_perf = time.perf_counter()
                 result = crew.kickoff()
+                latency_seconds = round(time.perf_counter() - start_perf, 2)
+                usage = extract_usage_metrics(crew, result)
                 output_str = str(result)
                 response_cache.set(recipe_name, inputs, output_str)
                 if telemetry.step_counter > 0:
                     telemetry.on_run_summary(recipe_name=recipe_name, success=True)
                 if not stop_event.is_set():
                     push_event(
-                        {"type": "complete", "output": output_str, "cached": False}
+                        {
+                            "type": "complete",
+                            "output": output_str,
+                            "cached": False,
+                            "latency_seconds": latency_seconds,
+                            "usage": usage,
+                        }
                     )
             finally:
                 sys.stdout = old_stdout
@@ -562,6 +638,20 @@ async def run_recipe_stream(req: RunRequest, request: Request):
             headers={"Retry-After": str(retry_after)},
         )
 
+    recipe_dir = (RECIPES_DIR / req.recipe).resolve()
+    if not recipe_dir.is_relative_to(RECIPES_DIR.resolve()) or not recipe_dir.exists():
+        raise HTTPException(status_code=404, detail="Recipe not found")
+
+    contract = load_contract_for_recipe(recipe_dir)
+    if contract:
+        validated_inputs, errors = validate_recipe_inputs(contract, req.inputs)
+        if errors:
+            raise HTTPException(
+                status_code=422,
+                detail={"message": "Input validation failed", "errors": errors},
+            )
+        req.inputs = validated_inputs
+
     if not (req.no_cache or req.bypass_cache):
         cached_output = response_cache.get(req.recipe, req.inputs)
         if cached_output is not None:
@@ -570,7 +660,7 @@ async def run_recipe_stream(req: RunRequest, request: Request):
             async def cached_event_generator():
                 yield f"data: {json.dumps({'type': 'start', 'recipe': req.recipe, 'cached': True})}\n\n"
                 yield f"data: {json.dumps({'type': 'log', 'text': '⚡ Serving cached result (bypassed LLM call)'})}\n\n"
-                yield f"data: {json.dumps({'type': 'complete', 'output': cached_output, 'cached': True})}\n\n"
+                yield f"data: {json.dumps({'type': 'complete', 'output': cached_output, 'cached': True, 'latency_seconds': 0.0, 'usage': None})}\n\n"
 
             return StreamingResponse(
                 cached_event_generator(), media_type="text/event-stream"
@@ -642,6 +732,22 @@ async def run_recipe_ws(websocket: WebSocket):
         inputs = data.get("inputs", {})
         no_cache = data.get("no_cache", False) or data.get("bypass_cache", False)
 
+        recipe_dir = (RECIPES_DIR / recipe).resolve()
+        if recipe_dir.is_relative_to(RECIPES_DIR.resolve()) and recipe_dir.exists():
+            contract = load_contract_for_recipe(recipe_dir)
+            if contract:
+                validated_inputs, errors = validate_recipe_inputs(contract, inputs)
+                if errors:
+                    await websocket.send_json(
+                        {
+                            "type": "error",
+                            "error": f"Input validation failed: {'; '.join(errors)}",
+                            "details": errors,
+                        }
+                    )
+                    return
+                inputs = validated_inputs
+
         if not no_cache:
             cached_output = response_cache.get(recipe, inputs)
             if cached_output is not None:
@@ -655,7 +761,13 @@ async def run_recipe_ws(websocket: WebSocket):
                     }
                 )
                 await websocket.send_json(
-                    {"type": "complete", "output": cached_output, "cached": True}
+                    {
+                        "type": "complete",
+                        "output": cached_output,
+                        "cached": True,
+                        "latency_seconds": 0.0,
+                        "usage": None,
+                    }
                 )
                 return
 
