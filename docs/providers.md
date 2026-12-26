@@ -31,14 +31,14 @@ LLM_API_KEY=nvapi-...
 
 # Secondary / Fallback Provider (OpenRouter)
 LLM_FALLBACK_BASE_URL=https://openrouter.ai/api/v1
-LLM_FALLBACK_MODEL=meta-llama/llama-3.1-8b-instruct:free
-LLM_FALLBACK_API_KEY=sk-or-v1-...
+LLM_FALLBACK_MODEL=openrouter/free
+LLM_FALLBACK_API_KEY=sk-or-v1-your-key-here
 ```
 
 ### Behavior:
 1. **Default Mode (`LLM_PROVIDER=primary` or unset)**:
    - Uses `LLM_API_KEY` with `LLM_BASE_URL` and `LLM_MODEL`.
-   - If `LLM_API_KEY` is missing/unset but `LLM_FALLBACK_API_KEY` is present, `get_llm()` automatically falls back to the secondary provider configuration.
+   - If both `LLM_API_KEY` and the legacy `NVIDIA_API_KEY` are unset or empty, the [shared `get_llm()` helper](../recipes/lead-qualification/llm.py#L67-L91) selects the fallback configuration when `LLM_FALLBACK_API_KEY` is set. This happens when the LLM is constructed. A rate-limit error during a request does not switch providers.
 2. **Explicit Fallback Mode (`LLM_PROVIDER=fallback`)**:
    - Explicitly instructs `get_llm()` to construct the LLM object using the secondary provider configuration (`LLM_FALLBACK_*`).
 3. **Programmatic Selection**:
@@ -66,15 +66,48 @@ Cerebras offers insanely fast inference for Llama models.
   LLM_API_KEY=csk-...
   ```
 
-## OpenRouter
-OpenRouter aggregates hundreds of models, often with free tiers.
-- **Get a key**: [openrouter.ai](https://openrouter.ai)
-- **Environment**:
-  ```env
-  LLM_BASE_URL=https://openrouter.ai/api/v1
-  LLM_MODEL=meta-llama/llama-3.1-8b-instruct:free
-  LLM_API_KEY=sk-or-v1-...
-  ```
+## OpenRouter quickstart
+
+Create an [OpenRouter API key](https://openrouter.ai/settings/keys). From the
+repository root, activate a Python 3.10–3.12 virtual environment and install the
+FAQ bot's dependencies.
+
+```bash
+cd recipes/faq-bot
+python -m pip install -r requirements.txt
+```
+
+Create `recipes/faq-bot/.env` (or replace its provider settings) and substitute
+your key for the placeholder. The same settings work in other recipes that use
+the shared LLM helper.
+
+```env
+LLM_API_KEY=sk-or-v1-your-key-here
+LLM_MODEL=openrouter/free
+LLM_BASE_URL=https://openrouter.ai/api/v1
+```
+
+`openrouter/free` is OpenRouter's model ID for its [Free Models Router](https://openrouter.ai/openrouter/free).
+Use the model ID as shown. The helper adds the prefix CrewAI needs to use its
+OpenAI-compatible client.
+
+From `recipes/faq-bot`, ask the bot about the sample Orbitly knowledge base.
+
+```bash
+python run.py --question "Can I import from Jira?" --name "Priya"
+```
+
+Example reply (wording varies by model):
+
+```text
+────────────────────────────── 💬  SUPPORT REPLY ───────────────────────────────
+Yes. Go to Settings → Import and select Jira (Cloud or Server).
+────────────────────────────────────────────────────────────────────────────────
+```
+
+To keep NVIDIA NIM as your primary provider, put the OpenRouter settings in
+the [fallback variables](#secondary--fallback-llm-provider-configuration-75).
+If NIM rate-limits a run, set `LLM_PROVIDER=fallback` and rerun the command.
 
 ## GitHub Models
 GitHub provides a free tier for developers to test models via their marketplace.
