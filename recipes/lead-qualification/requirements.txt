@@ -1,5 +1,5 @@
 crewai>=1.15.5
-litellm>=1.114.2
+litellm>=1.115.1
 openai>=2.54.0,<3.0
-python-dotenv>=1.2.4
+python-dotenv>=1.2.5
 rich>=15.0.0
